@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}New request{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2rem">Request blood</h1><p class="muted">Bring the doctor's requisition to the blood bank once your request is approved.</p></div></div>
+<div class="card" style="max-width:760px">
+  <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="grid-2">
+      <div class="field"><label for="patient_name">Patient name</label><input id="patient_name" name="patient_name" value="{{ form.get('patient_name', '') }}" required></div>
+      <div class="field"><label for="hospital">Hospital</label><input id="hospital" name="hospital" value="{{ form.get('hospital', '') }}" required></div>
+      <div class="field"><label for="city">City</label><input id="city" name="city" value="{{ form.get('city', '') }}"></div>
+      <div class="field"><label for="needed_by">Needed by</label><input id="needed_by" name="needed_by" type="date" min="{{ today }}" value="{{ form.get('needed_by', '') }}" required></div>
+    </div>
+    <div class="field"><label>Blood group needed</label>
+      <div class="choices groups">{% for gr in groups %}<input type="radio" id="bg-{{ loop.index }}" name="blood_group" value="{{ gr }}" {{ 'checked' if form.get('blood_group') == gr }} required><label for="bg-{{ loop.index }}">{{ gr }}</label>{% endfor %}</div></div>
+    <div class="grid-2">
+      <div class="field"><label for="units">Units needed</label><input id="units" name="units" type="number" min="1" max="10" value="{{ form.get('units', 1) }}" required></div>
+      <div class="field"><label>Urgency</label>
+        <div class="choices">{% for u in ['normal', 'urgent', 'critical'] %}<input type="radio" id="u-{{ u }}" name="urgency" value="{{ u }}" {{ 'checked' if form.get('urgency', 'normal') == u }}><label for="u-{{ u }}">{{ u | capitalize }}</label>{% endfor %}</div></div>
+    </div>
+    <div class="field"><label for="reason">Reason / clinical note</label><textarea id="reason" name="reason" placeholder="e.g. Planned surgery, accident, anaemia treatment">{{ form.get('reason', '') }}</textarea></div>
+    <button class="btn btn-primary">Submit request</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% macro drop(size=26) %}
+<svg class="drop" width="{{ size }}" height="{{ size + 6 }}" viewBox="0 0 24 30" aria-hidden="true"><path d="M12 1C12 1 2 13.5 2 20a10 10 0 0 0 20 0C22 13.5 12 1 12 1z" fill="#E8415E"/><path d="M7.5 20.5a4.5 4.5 0 0 0 4 4.4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity=".7"/></svg>
+{% endmacro %}
+
+{% macro chip(group) %}<span class="chip">{{ group }}</span>{% endmacro %}
+
+{% macro pill(status, label=none) %}<span class="pill {{ status }}">{{ label or status }}</span>{% endmacro %}
+
+{% macro vials(stock) %}
+<div class="vials">
+  {% for s in stock %}
+    {% set cap = [s.low_threshold * 4, s.units, 1] | max %}
+    {% set pct = (s.units / cap * 100) | round | int %}
+    {% set is_low = s.units <= s.low_threshold %}
+    <div class="vial {{ 'low' if is_low }}" title="{{ s.blood_group }}: {{ s.units }} units">
+      <b>{{ s.blood_group }}</b>
+      <div class="tube"><div class="fill" style="--level: {{ pct }}%"></div></div>
+      <small>{{ s.units }} units</small>
+      {% if is_low %}<span class="flag">Low stock</span>{% endif %}
+    </div>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro empty(title, text) %}
+<div class="empty"><strong>{{ title }}</strong>{{ text }}</div>
+{% endmacro %}

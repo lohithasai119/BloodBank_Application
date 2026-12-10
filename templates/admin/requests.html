@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chip, pill, empty %}
+{% block title %}Requests{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2rem">Blood requests</h1><p class="muted">Critical requests are listed first.</p></div></div>
+<div class="tabs">
+  {% for key, label in [('pending','Pending'),('approved','Approved'),('fulfilled','Fulfilled'),('rejected','Rejected'),('all','All')] %}
+    <a href="{{ url_for('admin.requests_list', status=key) }}" class="{{ 'active' if status == key }}">{{ label }}{% if key != 'all' and counts.get(key) %} ({{ counts[key] }}){% endif %}</a>
+  {% endfor %}
+</div>
+
+{% for c in cards %}{% set r = c.r %}
+<div class="card">
+  <div class="row between">
+    <div class="row"><h3 style="margin:0">{{ r['patient_name'] }}</h3>{{ chip(r['blood_group']) }}<strong>{{ r['units'] }} unit{{ 's' if r['units'] > 1 }}</strong></div>
+    <div class="row">{{ pill(r['urgency']) }}{{ pill(r['status']) }}</div>
+  </div>
+  <div class="req-meta">
+    <span>{{ r['hospital'] }}{% if r['city'] %}, {{ r['city'] }}{% endif %}</span>
+    <span>Needed by {{ r['needed_by'] | pretty_date }}</span>
+    <span>Requested by {{ r['requester_name'] }}{% if r['requester_phone'] %} ({{ r['requester_phone'] }}){% endif %}</span>
+  </div>
+  <div class="summary"><small>Rule-based summary</small>{{ c.summary }}</div>
+
+  {% if r['status'] in ('pending', 'approved') %}
+  <form method="post" class="row" style="margin-top:1rem;align-items:flex-end"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    {% if r['status'] == 'approved' %}
+    <div style="min-width:190px"><label for="ig-{{ r['id'] }}">Issue from</label>
+      <select id="ig-{{ r['id'] }}" name="issue_group">
+        {% for grp, units in c.issuable %}<option value="{{ grp }}" {{ 'selected' if grp == r['blood_group'] }}>{{ grp }} ({{ units }} in stock)</option>{% else %}<option value="">No compatible stock</option>{% endfor %}
+      </select></div>
+    {% endif %}
+    <div style="flex:1;min-width:200px"><label for="note-{{ r['id'] }}">Note to requester</label><input id="note-{{ r['id'] }}" name="admin_note" placeholder="Optional"></div>
+    {% if r['status'] == 'pending' %}
+      <button class="btn btn-ok btn-sm" formaction="{{ url_for('admin.review_request', req_id=r['id'], action='approve') }}">Approve</button>
+    {% elif c.issuable %}
+      <button class="btn btn-ok btn-sm" formaction="{{ url_for('admin.review_request', req_id=r['id'], action='fulfill') }}">Issue blood</button>
+    {% endif %}
+    <button class="btn btn-danger btn-sm" formaction="{{ url_for('admin.review_request', req_id=r['id'], action='reject') }}">Reject</button>
+  </form>
+  {% elif r['admin_note'] or r['issued_group'] %}
+  <p class="small muted" style="margin:1rem 0 0">{% if r['issued_group'] %}Issued {{ r['issued_group'] }}. {% endif %}{{ r['admin_note'] or '' }}</p>
+  {% endif %}
+</div>
+{% else %}
+<div class="card">{{ empty('No ' ~ status ~ ' requests', 'New requests will appear here as they come in.') }}</div>
+{% endfor %}
+{% endblock %}

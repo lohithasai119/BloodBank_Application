@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chip, pill, empty %}
+{% block title %}Donor dashboard{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div><h1 style="font-size:2rem">Hello, {{ g.user['name'].split()[0] }}</h1><p class="muted">Thank you for being part of the supply that keeps hospitals ready.</p></div>
+  <a class="btn btn-primary" href="{{ url_for('donor.book') }}">Book a donation</a>
+</div>
+
+{% if eligible %}
+  <div class="notice ok"><strong>You can book a donation now.</strong> Staff will still screen you on the day.</div>
+{% else %}
+  <div class="notice warn"><strong>Not eligible to donate right now</strong><ul>{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul></div>
+{% endif %}
+
+<div class="stats">
+  <div class="stat"><b>{{ chip(donor['blood_group']) }}</b><span>Your blood group</span></div>
+  <div class="stat"><b>{{ totals['n'] }}</b><span>Donations made</span></div>
+  <div class="stat"><b>{{ totals['units'] }}</b><span>Units given</span></div>
+  <div class="stat"><b style="font-size:1.25rem;padding-top:.5rem">{{ (donor['last_donation_date'] or '') | pretty_date }}</b><span>Last donation</span></div>
+</div>
+
+<div class="cols">
+  <div class="card">
+    <div class="card-head"><h2>Upcoming appointments</h2></div>
+    {% if upcoming %}
+    <div class="table-wrap"><table>
+      <tr><th>Date</th><th>Time</th><th>Centre</th><th></th></tr>
+      {% for a in upcoming %}
+      <tr><td>{{ a['appt_date'] | pretty_date }}</td><td>{{ a['appt_time'] }}</td><td>{{ a['center'] }}</td>
+        <td class="right"><form method="post" action="{{ url_for('donor.cancel', appt_id=a['id']) }}" data-confirm="Cancel this appointment?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-danger btn-sm">Cancel</button></form></td></tr>
+      {% endfor %}
+    </table></div>
+    {% else %}{{ empty('Nothing scheduled', 'Pick a centre and time to book your next donation.') }}{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Recent donations</h3><a class="small" href="{{ url_for('donor.history') }}">View all</a></div>
+    {% if recent %}
+      {% for d in recent %}<div class="row between" style="padding:.5rem 0;border-bottom:1px solid var(--line)"><span>{{ d['donated_on'] | pretty_date }}</span><span class="muted">{{ d['units'] }} unit{{ 's' if d['units'] > 1 }}</span></div>{% endfor %}
+    {% else %}{{ empty('No donations yet', 'Your first one will show up here.') }}{% endif %}
+    {% if next_date %}<p class="small muted" style="margin:1rem 0 0">Next eligible date: <strong>{{ next_date.strftime('%d %b %Y') }}</strong></p>{% endif %}
+  </div>
+</div>
+{% endblock %}

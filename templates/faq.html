@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Donation FAQ{% endblock %}
+{% block content %}
+<div class="{{ 'narrow wide' if g.user is none }}">
+  <div class="page-head"><div><h1 style="font-size:2rem">Donation FAQ</h1><p class="muted">Quick answers about donating and requesting blood.</p></div></div>
+  <div class="card">
+    <h3>Ask a question</h3>
+    <p class="small muted">Answers come from a built-in, rule-based FAQ (keyword matching, no AI model).</p>
+    <form method="post" class="row" style="flex-wrap:nowrap"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input name="question" placeholder="e.g. How often can I donate?" value="{{ question or '' }}" aria-label="Your question" required>
+      <button class="btn btn-primary">Get answer</button>
+    </form>
+    {% if question %}
+      <div class="summary" style="margin-top:1rem">
+        {% if answer %}<small>{{ answer[0] }}</small>{{ answer[1] }}
+        {% else %}<small>No match found</small>Try different words, or browse the questions below.{% endif %}
+      </div>
+    {% endif %}
+  </div>
+  <div class="card faq">
+    {% for q, a in faqs %}<details><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}
+    <p class="small muted" style="margin:1rem 0 0">General information only. Final eligibility is decided by qualified medical staff at screening.</p>
+  </div>
+</div>
+{% endblock %}

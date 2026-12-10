@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chip, pill, vials, empty %}
+{% block title %}Admin overview{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2rem">Blood bank overview</h1><p class="muted">Stock, requests and appointments at a glance.</p></div></div>
+
+{% if low %}
+<div class="notice alert"><strong>Low stock alert:</strong>
+  {% for s in low %}{{ s['blood_group'] }} ({{ s['units'] }} left){{ ', ' if not loop.last }}{% endfor %}.
+  <a href="{{ url_for('admin.donors') }}">Find donors</a> or <a href="{{ url_for('admin.stock') }}">adjust stock levels</a>.</div>
+{% endif %}
+
+<div class="stats">
+  <div class="stat"><b>{{ stats.units }}</b><span>Units on the shelf</span></div>
+  <div class="stat {{ 'alert' if stats.pending }}"><b>{{ stats.pending }}</b><span>Requests to review</span></div>
+  <div class="stat"><b>{{ stats.appts }}</b><span>Scheduled appointments</span></div>
+  <div class="stat"><b>{{ stats.month_units }}</b><span>Units donated this month</span></div>
+  <div class="stat"><b>{{ stats.donors }}</b><span>Registered donors</span></div>
+</div>
+
+<div class="card"><div class="card-head"><h2>Stock by blood group</h2><a class="small" href="{{ url_for('admin.stock') }}">Manage stock</a></div>{{ vials(stock) }}</div>
+
+<div class="cols" style="margin-top:1.25rem">
+  <div class="card">
+    <div class="card-head"><h2>Requests waiting</h2><a class="small" href="{{ url_for('admin.requests_list') }}">Review all</a></div>
+    {% if pending %}
+    <div class="table-wrap"><table>
+      <tr><th>Patient</th><th>Group</th><th>Units</th><th>Urgency</th><th>Needed by</th></tr>
+      {% for r in pending %}<tr><td>{{ r['patient_name'] }}<div class="small muted">{{ r['hospital'] }}</div></td><td>{{ chip(r['blood_group']) }}</td><td>{{ r['units'] }}</td><td>{{ pill(r['urgency']) }}</td><td>{{ r['needed_by'] | pretty_date }}</td></tr>{% endfor %}
+    </table></div>
+    {% else %}{{ empty('All caught up', 'No requests are waiting for review.') }}{% endif %}
+  </div>
+  <div class="card">
+    <div class="card-head"><h3>Upcoming donors</h3><a class="small" href="{{ url_for('admin.appointments') }}">All</a></div>
+    {% if upcoming %}
+      {% for a in upcoming %}<div class="row between" style="padding:.55rem 0;border-bottom:1px solid var(--line)"><span>{{ a['name'] }} {{ chip(a['blood_group']) }}</span><span class="small muted">{{ a['appt_date'] | pretty_date }}, {{ a['appt_time'] }}</span></div>{% endfor %}
+    {% else %}{{ empty('No upcoming donors', 'Booked appointments will show here.') }}{% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chip %}
+{% block title %}Blood stock{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2rem">Blood stock</h1><p class="muted">Set units on hand and the level at which a low-stock alert appears.</p></div></div>
+<div class="card">
+  <div class="table-wrap"><table>
+    <tr><th>Group</th><th>Level</th><th>Units</th><th>Alert at or below</th><th>Updated</th><th></th></tr>
+    {% for s in stock %}
+    {% set cap = [s['low_threshold'] * 4, s['units'], 1] | max %}
+    {% set low = s['units'] <= s['low_threshold'] %}
+    <tr>
+        <td>{{ chip(s['blood_group']) }}<input form="f-{{ s['id'] }}" type="hidden" name="blood_group" value="{{ s['blood_group'] }}"></td>
+        <td style="width:22%"><div class="stock-bar {{ 'low' if low }}"><i style="width:{{ (s['units'] / cap * 100) | round | int }}%"></i></div>{% if low %}<span class="small" style="color:var(--warn);font-weight:700">Low stock</span>{% endif %}</td>
+        <td><input form="f-{{ s['id'] }}" name="units" type="number" min="0" value="{{ s['units'] }}" style="width:90px" aria-label="Units of {{ s['blood_group'] }}"></td>
+        <td><input form="f-{{ s['id'] }}" name="low_threshold" type="number" min="0" value="{{ s['low_threshold'] }}" style="width:90px" aria-label="Alert level for {{ s['blood_group'] }}"></td>
+        <td class="small muted">{{ s['updated_at'][:10] | pretty_date }}</td>
+        <td class="right"><button form="f-{{ s['id'] }}" class="btn btn-ghost btn-sm">Save</button></td>
+    </tr>
+    {% endfor %}
+  </table></div>
+  {% for s in stock %}<form id="f-{{ s['id'] }}" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"></form>{% endfor %}
+</div>
+{% endblock %}

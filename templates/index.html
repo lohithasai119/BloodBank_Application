@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import vials %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-inner">
+    <div>
+      <h1>Know what's on the shelf before someone has to ask.</h1>
+      <p class="lead">BloodLink tracks blood stock by group, matches donors to requests, and raises a flag when supply runs low, so patients are not left waiting.</p>
+      <div class="row">
+        <a class="btn btn-primary" href="{{ url_for('auth.register', role='donor') }}">Become a donor</a>
+        <a class="btn btn-ghost" href="{{ url_for('auth.register', role='requester') }}">Request blood</a>
+      </div>
+      <div class="strip">
+        <div><b>{{ stats.donors }}</b><span>registered donors</span></div>
+        <div><b>{{ stats.donations }}</b><span>units donated</span></div>
+        <div><b>{{ stats.fulfilled }}</b><span>requests fulfilled</span></div>
+      </div>
+    </div>
+    <div class="shelf" aria-label="Live blood stock">
+      <div class="shelf-head">Today's blood stock <span>Live from the blood bank</span></div>
+      {{ vials(stock) }}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <h2>How BloodLink works</h2>
+  <div class="steps">
+    <div class="step"><h3>Donors book a slot</h3><p class="muted">Create a profile with your blood group, check eligibility and pick a centre and time that suits you.</p></div>
+    <div class="step"><h3>Requesters ask for blood</h3><p class="muted">Submit the patient, group, units and urgency. Critical requests are reviewed first.</p></div>
+    <div class="step"><h3>The blood bank reviews</h3><p class="muted">Admins confirm donations, approve requests and issue units, with stock updated automatically.</p></div>
+  </div>
+</section>
+{% endblock %}

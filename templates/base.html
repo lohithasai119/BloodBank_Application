@@ -1,0 +1,68 @@
+{% from "_macros.html" import drop %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}BloodLink{% endblock %} | BloodLink Blood Bank</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  <div class="flashes" role="status" aria-live="polite">
+    {% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}
+
+{% if g.user is none %}
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('main.index') }}">{{ drop() }} BloodLink</a>
+    <nav>
+      <a href="{{ url_for('main.faq') }}">Donation FAQ</a>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('auth.login') }}">Sign in</a>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Create account</a>
+    </nav>
+  </header>
+  <main class="public-main">
+{% else %}
+  {% set role = g.user['role'] %}
+  {% set nav = {
+    'donor': [('donor.dashboard', 'Dashboard'), ('donor.book', 'Book donation'), ('donor.history', 'Donation history'), ('donor.profile', 'My profile'), ('main.faq', 'Donation FAQ')],
+    'requester': [('requester.dashboard', 'My requests'), ('requester.new_request', 'New request'), ('main.faq', 'Donation FAQ')],
+    'admin': [('admin.dashboard', 'Overview'), ('admin.stock', 'Blood stock'), ('admin.requests_list', 'Requests'), ('admin.appointments', 'Appointments'), ('admin.donors', 'Donors'), ('main.faq', 'Donation FAQ')]
+  }[role] %}
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="{{ url_for(role + '.dashboard') }}">{{ drop() }} BloodLink</a>
+      <button class="btn btn-ghost btn-sm menu-toggle" aria-expanded="false" style="color:#fff;border-color:#3A4157">Menu</button>
+      <nav class="nav" aria-label="Main">
+        {% for endpoint, label in nav %}
+          <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint == endpoint }}">
+            {{ label }}
+            {% if endpoint == 'admin.requests_list' and pending_count %}<span class="badge">{{ pending_count }}</span>{% endif %}
+            {% if endpoint == 'admin.stock' and low_count %}<span class="badge warn">{{ low_count }} low</span>{% endif %}
+          </a>
+        {% endfor %}
+      </nav>
+      <div class="who">
+        <strong>{{ g.user['name'] }}</strong><span>{{ role }}</span>
+        <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-ghost btn-sm">Sign out</button></form>
+      </div>
+    </aside>
+    <main class="main">
+{% endif %}
+{% block content %}{% endblock %}
+</main>
+{% if g.user is none %}
+  <footer class="site">BloodLink Blood Bank &amp; Donor Management. Medical eligibility is always confirmed by qualified staff.</footer>
+{% else %}
+  </div>
+{% endif %}
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chip, pill, empty %}
+{% block title %}Donation history{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2rem">Donation history</h1><p class="muted">{{ donations | length }} donation{{ 's' if donations | length != 1 }}, {{ total_units }} unit{{ 's' if total_units != 1 }} in total.</p></div></div>
+<div class="card">
+  <div class="card-head"><h2>Completed donations</h2></div>
+  {% if donations %}
+  <div class="table-wrap"><table>
+    <tr><th>Date</th><th>Group</th><th>Units</th><th>Centre</th></tr>
+    {% for d in donations %}<tr><td>{{ d['donated_on'] | pretty_date }}</td><td>{{ chip(d['blood_group']) }}</td><td>{{ d['units'] }}</td><td>{{ d['center'] or '-' }}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}{{ empty('No completed donations', 'Once staff record your donation it will appear here.') }}{% endif %}
+</div>
+<div class="card">
+  <div class="card-head"><h2>All appointments</h2></div>
+  {% if appts %}
+  <div class="table-wrap"><table>
+    <tr><th>Date</th><th>Time</th><th>Centre</th><th>Status</th></tr>
+    {% for a in appts %}<tr><td>{{ a['appt_date'] | pretty_date }}</td><td>{{ a['appt_time'] }}</td><td>{{ a['center'] }}</td><td>{{ pill(a['status']) }}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}{{ empty('No appointments', 'Book your first donation to get started.') }}{% endif %}
+</div>
+{% endblock %}

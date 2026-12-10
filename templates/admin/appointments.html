@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chip, pill, empty %}
+{% block title %}Appointments{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2rem">Donation appointments</h1><p class="muted">Record each completed donation to add the units to stock.</p></div></div>
+<div class="tabs">
+  {% for key, label in [('scheduled','Scheduled'),('completed','Completed'),('missed','Missed'),('cancelled','Cancelled'),('all','All')] %}
+    <a href="{{ url_for('admin.appointments', status=key) }}" class="{{ 'active' if status == key }}">{{ label }}</a>
+  {% endfor %}
+</div>
+<div class="card">
+  {% if rows %}
+  <div class="table-wrap"><table>
+    <tr><th>Donor</th><th>Group</th><th>Date</th><th>Time</th><th>Centre</th><th>Status</th><th></th></tr>
+    {% for a in rows %}
+    <tr><td><strong>{{ a['name'] }}</strong><div class="small muted">{{ a['phone'] or '' }}</div></td><td>{{ chip(a['blood_group']) }}</td>
+      <td>{{ a['appt_date'] | pretty_date }}</td><td>{{ a['appt_time'] }}</td><td>{{ a['center'] }}</td><td>{{ pill(a['status']) }}</td>
+      <td class="right">
+        {% if a['status'] == 'scheduled' %}
+        <form method="post" class="row" style="justify-content:flex-end;flex-wrap:nowrap"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <select name="units" style="width:70px" aria-label="Units collected"><option>1</option><option>2</option></select>
+          <button class="btn btn-ok btn-sm" formaction="{{ url_for('admin.appointment_action', appt_id=a['id'], action='complete') }}">Complete</button>
+          <button class="btn btn-ghost btn-sm" formaction="{{ url_for('admin.appointment_action', appt_id=a['id'], action='missed') }}">Missed</button>
+          <button class="btn btn-danger btn-sm" formaction="{{ url_for('admin.appointment_action', appt_id=a['id'], action='cancel') }}">Cancel</button>
+        </form>
+        {% endif %}
+      </td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}{{ empty('No ' ~ status ~ ' appointments', 'Appointments booked by donors will appear here.') }}{% endif %}
+</div>
+{% endblock %}

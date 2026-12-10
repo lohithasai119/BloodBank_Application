@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<div class="narrow wide">
+  <div class="card">
+    <h2>Create your account</h2>
+    <form method="post" class="stack" novalidate><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field">
+        <label>I want to</label>
+        <div class="choices">
+          <input type="radio" id="r-donor" name="role" value="donor" {{ 'checked' if role == 'donor' }} onchange="document.getElementById('donor-fields').hidden=false">
+          <label for="r-donor">Donate blood</label>
+          <input type="radio" id="r-req" name="role" value="requester" {{ 'checked' if role == 'requester' }} onchange="document.getElementById('donor-fields').hidden=true">
+          <label for="r-req">Request blood</label>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field"><label for="name">Full name</label><input id="name" name="name" value="{{ form.get('name', '') }}" required></div>
+        <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" value="{{ form.get('email', '') }}" required></div>
+        <div class="field"><label for="phone">Phone</label><input id="phone" name="phone" value="{{ form.get('phone', '') }}"></div>
+        <div class="field"><label for="city">City</label><input id="city" name="city" value="{{ form.get('city', '') }}"></div>
+        <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" minlength="6" required><div class="hint">At least 6 characters</div></div>
+        <div class="field"><label for="confirm">Confirm password</label><input id="confirm" name="confirm" type="password" required></div>
+      </div>
+
+      <div id="donor-fields" {{ 'hidden' if role != 'donor' }}>
+        <div class="field">
+          <label>Blood group</label>
+          <div class="choices groups">
+            {% for g in groups %}
+              <input type="radio" id="bg-{{ loop.index }}" name="blood_group" value="{{ g }}" {{ 'checked' if form.get('blood_group') == g }}>
+              <label for="bg-{{ loop.index }}">{{ g }}</label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="grid-3">
+          <div class="field"><label for="age">Age</label><input id="age" name="age" type="number" min="1" max="100" value="{{ form.get('age', '') }}"></div>
+          <div class="field"><label for="weight">Weight (kg)</label><input id="weight" name="weight" type="number" step="0.1" min="1" value="{{ form.get('weight', '') }}"></div>
+          <div class="field"><label for="gender">Gender</label>
+            <select id="gender" name="gender">
+              {% for opt in ['Female', 'Male', 'Other'] %}<option {{ 'selected' if form.get('gender') == opt }}>{{ opt }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block">Create account</button>
+    </form>
+    <p class="small muted" style="margin:1rem 0 0">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+  </div>
+</div>
+{% endblock %}

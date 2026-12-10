@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_macros.html" import chip, pill, empty %}
+{% block title %}Donors{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2rem">Donors</h1><p class="muted">{{ rows | length }} donor{{ 's' if rows | length != 1 }} match your filters.</p></div></div>
+<div class="card">
+  <form method="get" class="row" style="margin-bottom:1rem;flex-wrap:nowrap">
+    <input name="q" value="{{ q }}" placeholder="Search name, city or email" aria-label="Search donors">
+    <select name="group" style="max-width:150px" aria-label="Blood group"><option value="">All groups</option>{% for g in groups %}<option {{ 'selected' if g == group }}>{{ g }}</option>{% endfor %}</select>
+    <button class="btn btn-primary">Filter</button>
+  </form>
+  {% if rows %}
+  <div class="table-wrap"><table>
+    <tr><th>Donor</th><th>Group</th><th>Age</th><th>City</th><th>Last donation</th><th>Donations</th><th>Status</th></tr>
+    {% for d in rows %}
+    <tr><td><strong>{{ d['name'] }}</strong><div class="small muted">{{ d['email'] }}{% if d['phone'] %} | {{ d['phone'] }}{% endif %}</div></td>
+      <td>{{ chip(d['blood_group']) }}</td><td>{{ d['age'] }}</td><td>{{ d['city'] or '-' }}</td>
+      <td>{{ d['last_donation_date'] | pretty_date }}</td><td>{{ d['donation_count'] }}</td>
+      <td>{{ pill('normal' if d['available'] else 'missed', 'Available' if d['available'] else 'Unavailable') }}</td></tr>
+    {% endfor %}
+  </table></div>
+  {% else %}{{ empty('No donors found', 'Try a different name, city or blood group.') }}{% endif %}
+</div>
+{% endblock %}

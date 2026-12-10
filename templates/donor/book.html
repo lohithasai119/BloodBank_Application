@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import pill, empty %}
+{% block title %}Book donation{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1 style="font-size:2rem">Book a donation</h1><p class="muted">Choose a centre, date and time. You can keep one active booking at a time.</p></div></div>
+{% if not eligible %}
+  <div class="notice warn"><strong>Check before you book</strong><ul>{% for r in reasons %}<li>{{ r }}</li>{% endfor %}</ul></div>
+{% endif %}
+<div class="cols">
+  <div class="card">
+    <form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="field"><label for="center">Donation centre</label>
+        <select id="center" name="center" required>{% for c in centers %}<option>{{ c }}</option>{% endfor %}</select></div>
+      <div class="grid-2">
+        <div class="field"><label for="appt_date">Date</label><input id="appt_date" name="appt_date" type="date" min="{{ min_date }}" max="{{ max_date }}" required></div>
+        <div class="field"><label for="appt_time">Time</label>
+          <select id="appt_time" name="appt_time">{% for s in slots %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></div>
+      </div>
+      <button class="btn btn-primary">Confirm booking</button>
+    </form>
+  </div>
+  <div class="card">
+    <h3>Recent bookings</h3>
+    {% if history %}
+      {% for a in history %}<div class="row between" style="padding:.5rem 0;border-bottom:1px solid var(--line)"><span>{{ a['appt_date'] | pretty_date }}, {{ a['appt_time'] }}</span>{{ pill(a['status']) }}</div>{% endfor %}
+    {% else %}{{ empty('No bookings yet', 'Your bookings will appear here.') }}{% endif %}
+  </div>
+</div>
+<script>
+  // Hint only - the server re-checks the slot time when you confirm the booking.
+  const dateEl = document.getElementById("appt_date"), timeEl = document.getElementById("appt_time");
+  function syncSlots() {
+    const isToday = dateEl.value === "{{ today }}";
+    let firstFree = null;
+    for (const opt of timeEl.options) {
+      opt.disabled = isToday && opt.value <= "{{ now_hhmm }}";
+      if (!opt.disabled && firstFree === null) firstFree = opt;
+    }
+    if (timeEl.selectedOptions[0] && timeEl.selectedOptions[0].disabled && firstFree) firstFree.selected = true;
+  }
+  dateEl.addEventListener("change", syncSlots); syncSlots();
+</script>
+{% endblock %}
